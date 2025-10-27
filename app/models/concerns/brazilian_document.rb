@@ -1,46 +1,22 @@
 # frozen_string_literal: true
 
-# BrazilianDocument concern - provides CPF/CNPJ helper methods
-# This concern adds utility methods for working with Brazilian documents
+# BrazilianDocument concern
+#
+# Provides document formatting methods for Brazilian CPF/CNPJ
 #
 # Usage:
 #   class Customer < ApplicationRecord
 #     include BrazilianDocument
 #   end
 #
-#   customer.cpf?
-#   customer.cnpj?
-#   customer.masked_doc_number
-#   customer.formatted_doc_number
+#   customer.masked_doc_number      # => "123.***.***-09"
+#   customer.formatted_doc_number   # => "123.456.789-09"
+#
 module BrazilianDocument
   extend ActiveSupport::Concern
 
   CPF_LENGTH = 11
   CNPJ_LENGTH = 14
-
-  included do
-    scope :cpf_holders, -> { where("LENGTH(REGEXP_REPLACE(doc_number, '[^0-9]', '', 'g')) = ?", CPF_LENGTH) }
-    scope :cnpj_holders, -> { where("LENGTH(REGEXP_REPLACE(doc_number, '[^0-9]', '', 'g')) = ?", CNPJ_LENGTH) }
-  end
-
-  def cpf?
-    clean_doc_number&.length == CPF_LENGTH
-  end
-
-  def cnpj?
-    clean_doc_number&.length == CNPJ_LENGTH
-  end
-
-  def document_type
-    return :cpf if cpf?
-    return :cnpj if cnpj?
-
-    :unknown
-  end
-
-  def clean_doc_number
-    doc_number&.gsub(/\D/, "")
-  end
 
   def masked_doc_number
     return unless doc_number.present?
@@ -76,26 +52,16 @@ module BrazilianDocument
     end
   end
 
-  def document_label
-    case document_type
-    when :cpf then "CPF"
-    when :cnpj then "CNPJ"
-    else "Document"
-    end
-  end
+  private
 
-  def entity_type
-    return :individual if cpf?
-    return :company if cnpj?
+  def document_type
+    return :cpf if clean_doc_number&.length == CPF_LENGTH
+    return :cnpj if clean_doc_number&.length == CNPJ_LENGTH
 
     :unknown
   end
 
-  def individual?
-    cpf?
-  end
-
-  def company?
-    cnpj?
+  def clean_doc_number
+    doc_number&.gsub(/\D/, "")
   end
 end
