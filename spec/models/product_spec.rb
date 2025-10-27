@@ -28,8 +28,9 @@ RSpec.describe Product, type: :model do
 
     context "code validation" do
       it "validates uniqueness of code" do
-        create(:product, code: "PMS")
-        duplicate = build(:product, code: "PMS")
+        create(:product, :pms)
+        # Use Product.new to bypass factory's find_or_create_by
+        duplicate = Product.new(code: "PMS", name: "Duplicate Product")
 
         expect(duplicate).not_to be_valid
         expect(duplicate.errors[:code]).to be_present
