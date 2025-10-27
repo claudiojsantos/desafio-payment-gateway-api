@@ -1,24 +1,29 @@
 # frozen_string_literal: true
 
-# Custom validator for category attributes across multiple models
-# Validates that category is one of the supported values for each model type
+# Custom validator for category/status attributes across multiple models
+# Validates that category or status is one of the supported values for each model type
 #
-# Supports models: ChargeType, PaymentStatus, SubscriptionStatus, InvoiceStatus
+# Supports models:
+#   - Lookup tables: ChargeType, PaymentStatus, SubscriptionStatus, InvoiceStatus (validate :category)
+#   - Transactional models: Subscription (validate :status)
 #
 # Usage in models:
 #   validates :category, category: true                           # Auto-detects scope from model name
 #   validates :category, category: { scope: :charge_type }        # Explicit scope
+#   validates :status, category: { scope: :subscription }         # For transactional models
 class CategoryValidator < ActiveModel::EachValidator
   CHARGE_TYPE_CATEGORIES = %w[one_time recurring installment].freeze
   PAYMENT_STATUS_CATEGORIES = %w[pending success failed reversed].freeze
-  SUBSCRIPTION_STATUS_CATEGORIES = %w[active inactive suspended].freeze
+  SUBSCRIPTION_STATUS_CATEGORIES = %w[pending active inactive suspended canceled].freeze
   INVOICE_STATUS_CATEGORIES = %w[open closed canceled].freeze
+  SUBSCRIPTION_STATUSES = %w[pending active inactive suspended canceled].freeze
 
   CATEGORY_SCOPES = {
     charge_type: CHARGE_TYPE_CATEGORIES,
     payment_status: PAYMENT_STATUS_CATEGORIES,
     subscription_status: SUBSCRIPTION_STATUS_CATEGORIES,
-    invoice_status: INVOICE_STATUS_CATEGORIES
+    invoice_status: INVOICE_STATUS_CATEGORIES,
+    subscription: SUBSCRIPTION_STATUSES
   }.freeze
 
   def validate_each(record, attribute, value)
