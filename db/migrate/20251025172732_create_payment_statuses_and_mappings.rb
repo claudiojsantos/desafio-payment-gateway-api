@@ -59,9 +59,9 @@ class CreatePaymentStatusesAndMappings < ActiveRecord::Migration[8.0]
       t.timestamps
     end
 
-    add_index :gateway_status_mappings, [:gateway_provider, :entity_type, :gateway_status],
+    add_index :gateway_status_mappings, [ :gateway_provider, :entity_type, :gateway_status ],
               unique: true, name: "idx_gateway_mappings_provider_entity_status"
-    add_index :gateway_status_mappings, [:entity_type, :canonical_status],
+    add_index :gateway_status_mappings, [ :entity_type, :canonical_status ],
               name: "idx_gateway_mappings_entity_canonical"
     add_check_constraint :gateway_status_mappings, "gateway_provider IN ('pagarme', 'stripe', 'adyen', 'mercadopago')",
                          name: "gateway_status_mappings_provider_valid"
