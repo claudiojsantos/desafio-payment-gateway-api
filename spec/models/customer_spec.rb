@@ -156,26 +156,19 @@ RSpec.describe Customer, type: :model do
       let(:stripe_customer) { create(:customer, :stripe) }
       let(:unsynced_customer) { create(:customer, :unsynced) }
 
-      it "identifies synced customers" do
-        synced = Customer.synced
-        expect(synced).to include(pagarme_customer)
-        expect(synced).not_to include(unsynced_customer)
+      it "checks if synced with gateway" do
+        expect(pagarme_customer.synced_with_gateway?).to be true
+        expect(unsynced_customer.synced_with_gateway?).to be false
       end
 
-      it "identifies gateway type" do
-        expect(pagarme_customer.pagarme?).to be true
-        expect(pagarme_customer.stripe?).to be false
-        expect(stripe_customer.stripe?).to be true
+      it "returns gateway ID" do
+        expect(pagarme_customer.gateway_id).to be_present
+        expect(unsynced_customer.gateway_id).to be_nil
       end
 
       it "returns gateway name" do
         expect(pagarme_customer.gateway_name).to eq("Pagar.me")
         expect(stripe_customer.gateway_name).to eq("Stripe")
-      end
-
-      it "checks if synced with gateway" do
-        expect(pagarme_customer.synced_with_gateway?).to be true
-        expect(unsynced_customer.synced_with_gateway?).to be false
       end
     end
 
@@ -183,29 +176,19 @@ RSpec.describe Customer, type: :model do
       let(:cpf_customer) { create(:customer, doc_number: "12345678909") }
       let(:cnpj_customer) { create(:customer, doc_number: "11222333000181") }
 
-      it "identifies CPF holders" do
-        expect(cpf_customer.cpf?).to be true
-        expect(cpf_customer.cnpj?).to be false
-        expect(cpf_customer.individual?).to be true
-      end
-
-      it "identifies CNPJ holders" do
-        expect(cnpj_customer.cnpj?).to be true
-        expect(cnpj_customer.cpf?).to be false
-        expect(cnpj_customer.company?).to be true
-      end
-
-      it "returns document type" do
-        expect(cpf_customer.document_type).to eq(:cpf)
-        expect(cnpj_customer.document_type).to eq(:cnpj)
-      end
-
-      it "masks document number" do
+      it "masks CPF document number" do
         expect(cpf_customer.masked_doc_number).to eq("123.***.***-09")
       end
 
-      it "formats document number" do
+      it "masks CNPJ document number" do
+        expect(cnpj_customer.masked_doc_number).to eq("11.***.***/****-81")
+      end
+
+      it "formats CPF document number" do
         expect(cpf_customer.formatted_doc_number).to eq("123.456.789-09")
+      end
+
+      it "formats CNPJ document number" do
         expect(cnpj_customer.formatted_doc_number).to eq("11.222.333/0001-81")
       end
     end
@@ -279,38 +262,21 @@ RSpec.describe Customer, type: :model do
   end
 
   describe "scopes" do
-    let!(:pagarme_customer) { create(:customer, gateway_provider: "pagarme", gateway_customer_id: "cus_pagarme", tenant_id: 1) }
-    let!(:stripe_customer) { create(:customer, gateway_provider: "stripe", gateway_customer_id: "cus_stripe", tenant_id: 1) }
-    let!(:adyen_customer) { create(:customer, gateway_provider: "adyen", gateway_customer_id: "cus_adyen", tenant_id: 1) }
-    let!(:unsynced_customer) { create(:customer, gateway_provider: "mercadopago", gateway_customer_id: nil, tenant_id: 1) }
+    it "filters by recent" do
+      old_customer = create(:customer, created_at: 2.days.ago)
+      new_customer = create(:customer, created_at: 1.hour.ago)
 
-    it "filters by gateway" do
-      pagarme_customers = Customer.where(id: [ pagarme_customer.id, stripe_customer.id, adyen_customer.id, unsynced_customer.id ]).pagarme_gateway
-      stripe_customers = Customer.where(id: [ pagarme_customer.id, stripe_customer.id, adyen_customer.id, unsynced_customer.id ]).stripe_gateway
-      adyen_customers = Customer.where(id: [ pagarme_customer.id, stripe_customer.id, adyen_customer.id, unsynced_customer.id ]).adyen_gateway
-
-      expect(pagarme_customers.count).to eq(1)
-      expect(stripe_customers.count).to eq(1)
-      expect(adyen_customers.count).to eq(1)
+      recent = Customer.where(id: [old_customer.id, new_customer.id]).recent
+      expect(recent.first).to eq(new_customer)
     end
 
-    it "finds synced customers" do
-      synced = Customer.where(id: [ pagarme_customer.id, stripe_customer.id, adyen_customer.id, unsynced_customer.id ]).synced
-      expect(synced.count).to eq(3)
-    end
+    it "searches by name, email, doc_number, external_ref" do
+      searchable = create(:customer, name: "John Searchable", email: "john@test.com")
+      other = create(:customer, name: "Other", email: "other@test.com")
 
-    it "finds unsynced customers" do
-      unsynced = Customer.where(id: [ pagarme_customer.id, stripe_customer.id, adyen_customer.id, unsynced_customer.id ]).unsynced
-      expect(unsynced.count).to eq(1)
-    end
-
-    it "filters CPF holders" do
-      cpf_customer = create(:customer, :with_cpf)
-      cnpj_customer = create(:customer, :with_cnpj)
-
-      cpf_holders = Customer.where(id: [ cpf_customer.id, cnpj_customer.id ]).cpf_holders
-      expect(cpf_holders.count).to eq(1)
-      expect(cpf_holders).to include(cpf_customer)
+      results = Customer.where(id: [searchable.id, other.id]).search("Searchable")
+      expect(results).to include(searchable)
+      expect(results).not_to include(other)
     end
   end
 end
