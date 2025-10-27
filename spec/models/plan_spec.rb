@@ -133,8 +133,8 @@ RSpec.describe Plan, type: :model do
       end
 
       it "merges multiple metadata keys" do
-        plan.merge_metadata!(features: ["feature1", "feature2"], max_users: 5)
-        expect(plan.get_metadata(:features)).to eq(["feature1", "feature2"])
+        plan.merge_metadata!(features: [ "feature1", "feature2" ], max_users: 5)
+        expect(plan.get_metadata(:features)).to eq([ "feature1", "feature2" ])
         expect(plan.get_metadata(:max_users)).to eq(5)
       end
     end

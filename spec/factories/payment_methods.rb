@@ -9,9 +9,7 @@ FactoryBot.define do
     exp_year { Time.current.year + 2 }
     default { false }
 
-    customer do
-      Customer.first || association(:customer)
-    end
+    customer
 
     # Traits for different card brands
     trait :visa do

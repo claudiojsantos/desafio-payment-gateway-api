@@ -1,6 +1,6 @@
 FactoryBot.define do
   factory :plan do
-    sequence(:code) { |n| "plan_#{n}" }
+    sequence(:code) { |n| "plan_#{n}_#{SecureRandom.hex(4)}" }
     tenant_id { 1 }
     version { 1 }
     amount_cents { 9900 } # R$ 99.00
@@ -8,9 +8,7 @@ FactoryBot.define do
     active { true }
     metadata { {} }
 
-    product do
-      Product.first || association(:product)
-    end
+    product
 
     # Traits for different intervals
     trait :daily do
@@ -59,7 +57,7 @@ FactoryBot.define do
     trait :with_metadata do
       metadata do
         {
-          "features" => ["feature1", "feature2"],
+          "features" => [ "feature1", "feature2" ],
           "description" => "Premium plan with all features",
           "max_users" => 10
         }
@@ -82,7 +80,7 @@ FactoryBot.define do
       interval { "monthly" }
       metadata do
         {
-          "features" => ["Basic support", "1 user"],
+          "features" => [ "Basic support", "1 user" ],
           "description" => "Perfect for individuals"
         }
       end
@@ -94,7 +92,7 @@ FactoryBot.define do
       interval { "monthly" }
       metadata do
         {
-          "features" => ["Priority support", "10 users", "Advanced features"],
+          "features" => [ "Priority support", "10 users", "Advanced features" ],
           "description" => "Ideal for small teams"
         }
       end
@@ -106,7 +104,7 @@ FactoryBot.define do
       interval { "monthly" }
       metadata do
         {
-          "features" => ["24/7 support", "Unlimited users", "All features", "Custom integration"],
+          "features" => [ "24/7 support", "Unlimited users", "All features", "Custom integration" ],
           "description" => "For large organizations"
         }
       end

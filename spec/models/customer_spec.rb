@@ -241,7 +241,10 @@ RSpec.describe Customer, type: :model do
         expect(customer.active_subscriptions?).to be false
       end
 
-      # TODO: Add test with active subscription when Subscription factory is ready
+      it "returns true when has active subscriptions" do
+        create(:subscription, customer: customer, status: "active")
+        expect(customer.active_subscriptions?).to be true
+      end
     end
 
     describe "#default_payment_method" do
@@ -266,7 +269,7 @@ RSpec.describe Customer, type: :model do
       old_customer = create(:customer, created_at: 2.days.ago)
       new_customer = create(:customer, created_at: 1.hour.ago)
 
-      recent = Customer.where(id: [old_customer.id, new_customer.id]).recent
+      recent = Customer.where(id: [ old_customer.id, new_customer.id ]).recent
       expect(recent.first).to eq(new_customer)
     end
 
@@ -274,7 +277,7 @@ RSpec.describe Customer, type: :model do
       searchable = create(:customer, name: "John Searchable", email: "john@test.com")
       other = create(:customer, name: "Other", email: "other@test.com")
 
-      results = Customer.where(id: [searchable.id, other.id]).search("Searchable")
+      results = Customer.where(id: [ searchable.id, other.id ]).search("Searchable")
       expect(results).to include(searchable)
       expect(results).not_to include(other)
     end

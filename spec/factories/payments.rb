@@ -10,17 +10,9 @@ FactoryBot.define do
     gateway_response { {} }
     metadata { {} }
 
-    customer do
-      Customer.first || association(:customer)
-    end
-
-    payment_method do
-      PaymentMethod.first || association(:payment_method, customer: customer)
-    end
-
-    product do
-      Product.first || association(:product)
-    end
+    customer
+    payment_method { association(:payment_method, customer: customer) }
+    product
 
     charge_type { nil }
 

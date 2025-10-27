@@ -82,8 +82,8 @@ RSpec.describe Product, type: :model do
       end
 
       it "merges multiple metadata keys" do
-        product.merge_metadata!(features: ["f1", "f2"], version: "1.0")
-        expect(product.get_metadata(:features)).to eq(["f1", "f2"])
+        product.merge_metadata!(features: [ "f1", "f2" ], version: "1.0")
+        expect(product.get_metadata(:features)).to eq([ "f1", "f2" ])
         expect(product.get_metadata(:version)).to eq("1.0")
       end
 

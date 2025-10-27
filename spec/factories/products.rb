@@ -1,6 +1,8 @@
 FactoryBot.define do
   factory :product do
-    code { "PMS" } # Default
+    initialize_with { Product.find_or_create_by(code: code) }
+
+    code { %w[PMS RES CHN].sample }
     name { Faker::Commerce.product_name }
     description { Faker::Lorem.paragraph }
     active { true }

@@ -60,7 +60,6 @@ RSpec.describe ChargeType, type: :model do
         expect(ChargeType.installment).not_to include(one_time_type, recurring_type)
       end
     end
-
   end
 
   describe '#one_time?' do
