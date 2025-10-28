@@ -19,6 +19,7 @@ class CategoryValidator < ActiveModel::EachValidator
   INVOICE_STATUS_CATEGORIES = %w[open closed canceled].freeze
   SUBSCRIPTION_STATUSES = %w[pending active inactive suspended canceled].freeze
   INVOICE_STATUSES = %w[draft pending paid canceled overdue].freeze
+  TRANSACTION_TYPE_DIRECTIONS = %w[debit credit].freeze
 
   CATEGORY_SCOPES = {
     charge_type: CHARGE_TYPE_CATEGORIES,
@@ -26,7 +27,8 @@ class CategoryValidator < ActiveModel::EachValidator
     subscription_status: SUBSCRIPTION_STATUS_CATEGORIES,
     invoice_status: INVOICE_STATUS_CATEGORIES,
     subscription: SUBSCRIPTION_STATUSES,
-    invoice: INVOICE_STATUSES
+    invoice: INVOICE_STATUSES,
+    transaction_type_direction: TRANSACTION_TYPE_DIRECTIONS
   }.freeze
 
   def validate_each(record, attribute, value)
