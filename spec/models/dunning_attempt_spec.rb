@@ -184,7 +184,7 @@ RSpec.describe DunningAttempt, type: :model do
       it 'returns attempts ordered by attempt_no ascending' do
         results = DunningAttempt.for_subscription(subscription1).by_attempt_order
         expect(results.first).to eq(pending_attempt)
-        expect(results.pluck(:attempt_no)).to eq([1, 2, 3, 4])
+        expect(results.pluck(:attempt_no)).to eq([ 1, 2, 3, 4 ])
       end
     end
   end
@@ -267,7 +267,7 @@ RSpec.describe DunningAttempt, type: :model do
 
       attempts = DunningAttempt.for_invoice(invoice).by_attempt_order
       expect(attempts.count).to eq(3)
-      expect(attempts.pluck(:attempt_no)).to eq([1, 2, 3])
+      expect(attempts.pluck(:attempt_no)).to eq([ 1, 2, 3 ])
     end
   end
 end

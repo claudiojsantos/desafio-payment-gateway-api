@@ -54,7 +54,7 @@ FactoryBot.define do
       metadata do
         {
           "invoice_count" => 3,
-          "product_codes" => ["PMS", "RES"],
+          "product_codes" => [ "PMS", "RES" ],
           "notes" => "Consolidated billing"
         }
       end

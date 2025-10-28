@@ -119,7 +119,7 @@ RSpec.describe WebhookEvent, type: :model do
         older_event = create(:webhook_event, created_at: 2.days.ago)
         newer_event = create(:webhook_event, created_at: 1.day.ago)
 
-        results = WebhookEvent.recent.where(id: [older_event.id, newer_event.id])
+        results = WebhookEvent.recent.where(id: [ older_event.id, newer_event.id ])
         expect(results.first).to eq(newer_event)
         expect(results.second).to eq(older_event)
       end
