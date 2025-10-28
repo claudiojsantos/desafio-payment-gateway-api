@@ -129,7 +129,7 @@ customers_data = [
     external_ref: 'cust_001',
     email: 'joao.silva@hotel.com',
     name: 'João Silva',
-    doc_number: '12345678909',
+    doc_number: Faker::IdNumber.brazilian_citizen_number,
     phone: '+5511999887766',
     gateway_provider: 'pagarme'
   },
@@ -137,7 +137,7 @@ customers_data = [
     external_ref: 'cust_002',
     email: 'maria.santos@pousada.com',
     name: 'Maria Santos',
-    doc_number: '98765432100',
+    doc_number: Faker::IdNumber.brazilian_citizen_number,
     phone: '+5521988776655',
     gateway_provider: 'pagarme'
   },
@@ -145,7 +145,7 @@ customers_data = [
     external_ref: 'cust_003',
     email: 'pedro.oliveira@resort.com',
     name: 'Pedro Oliveira',
-    doc_number: '11122233344',
+    doc_number: Faker::IdNumber.brazilian_citizen_number,
     phone: '+5531977665544',
     gateway_provider: 'pagarme'
   },
@@ -153,7 +153,7 @@ customers_data = [
     external_ref: 'cust_004',
     email: 'ana.costa@hospedagem.com',
     name: 'Ana Costa',
-    doc_number: '55566677788',
+    doc_number: Faker::IdNumber.brazilian_citizen_number,
     phone: '+5541966554433',
     gateway_provider: 'stripe'
   }
@@ -256,7 +256,7 @@ subscriptions_data = [
   {
     customer_ref: 'cust_003',
     plan_code: 'chn_basic',
-    status: 'past_due',
+    status: 'suspended',
     gateway_provider: 'pagarme'
   },
   {

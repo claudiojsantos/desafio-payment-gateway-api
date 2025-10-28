@@ -157,7 +157,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_27_175740) do
     t.index ["tenant_id", "product_id", "status"], name: "idx_invoices_tenant_product_status"
     t.check_constraint "amount_cents > 0", name: "invoices_amount_cents_positive"
     t.check_constraint "due_date >= (CURRENT_DATE - 'P1Y'::interval)", name: "invoices_due_date_not_too_old"
-    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying, 'pending'::character varying, 'paid'::character varying, 'canceled'::character varying, 'overdue'::character varying]::text[])", name: "invoices_status_valid"
+    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying::text, 'pending'::character varying::text, 'paid'::character varying::text, 'canceled'::character varying::text, 'overdue'::character varying::text])", name: "invoices_status_valid"
   end
 
   create_table "ledger_entries", force: :cascade do |t|
@@ -292,7 +292,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_27_175740) do
     t.datetime "updated_at", null: false
     t.index ["category"], name: "index_subscription_statuses_on_category"
     t.index ["code"], name: "index_subscription_statuses_on_code", unique: true
-    t.check_constraint "category::text = ANY (ARRAY['pending'::character varying, 'active'::character varying, 'inactive'::character varying, 'suspended'::character varying, 'canceled'::character varying]::text[])", name: "subscription_statuses_category_valid"
+    t.check_constraint "category::text = ANY (ARRAY['pending'::character varying::text, 'active'::character varying::text, 'inactive'::character varying::text, 'suspended'::character varying::text, 'canceled'::character varying::text])", name: "subscription_statuses_category_valid"
   end
 
   create_table "subscriptions", force: :cascade do |t|
@@ -318,7 +318,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_27_175740) do
     t.index ["tenant_id", "product_id", "status"], name: "idx_subscriptions_tenant_product_status"
     t.check_constraint "current_period_end IS NULL OR current_period_start IS NULL OR current_period_end > current_period_start", name: "subscriptions_period_dates_valid"
     t.check_constraint "gateway_provider::text = ANY (ARRAY['pagarme'::character varying::text, 'stripe'::character varying::text, 'adyen'::character varying::text, 'mercadopago'::character varying::text])", name: "subscriptions_gateway_provider_valid"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'active'::character varying, 'inactive'::character varying, 'suspended'::character varying, 'canceled'::character varying]::text[])", name: "subscriptions_status_valid"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'active'::character varying::text, 'inactive'::character varying::text, 'suspended'::character varying::text, 'canceled'::character varying::text])", name: "subscriptions_status_valid"
   end
 
   create_table "transaction_types", force: :cascade do |t|
