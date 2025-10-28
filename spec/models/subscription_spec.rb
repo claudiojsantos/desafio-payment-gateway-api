@@ -172,10 +172,13 @@ RSpec.describe Subscription, type: :model do
 
     describe '.for_product' do
       it 'filters by product' do
-        subscription = create(:subscription, product: product)
-        other_subscription = create(:subscription)
+        pms_product = create(:product, :pms)
+        res_product = create(:product, :res)
 
-        results = Subscription.for_product(product)
+        subscription = create(:subscription, product: pms_product)
+        other_subscription = create(:subscription, product: res_product)
+
+        results = Subscription.for_product(pms_product)
         expect(results).to include(subscription)
         expect(results).not_to include(other_subscription)
       end
@@ -314,8 +317,8 @@ RSpec.describe Subscription, type: :model do
     describe '#days_until_renewal' do
       it 'returns number of days until period ends' do
         subscription = build(:subscription,
-                            current_period_start: Time.current,
-                            current_period_end: 5.days.from_now)
+                            current_period_start: Date.today,
+                            current_period_end: Date.today + 5)
         expect(subscription.days_until_renewal).to eq(5)
       end
 
