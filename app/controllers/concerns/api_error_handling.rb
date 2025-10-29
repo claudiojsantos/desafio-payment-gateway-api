@@ -23,8 +23,6 @@
 module ApiErrorHandling
   extend ActiveSupport::Concern
 
-  # Use centralized configuration from initializer
-  # Configured via ENV: API_ERROR_DOCS_BASE_URL
   ERROR_DOCS_BASE_URL = ApiConfig::ERROR_DOCS_BASE_URL
 
   included do
@@ -50,18 +48,20 @@ module ApiErrorHandling
 
     render_error(
       status: :internal_server_error,
-      title: t("api.errors.server_error.title"),
-      detail: t("api.errors.server_error.detail"),
+      title: I18n.t("api.errors.server_error.title"),
+      detail: I18n.t("api.errors.server_error.detail"),
       type: "server_error"
     )
   end
 
   # Handle 404 Not Found
   def handle_not_found(exception)
+    model_name = extract_model_name(exception.message)
+
     render_error(
       status: :not_found,
-      title: t("api.errors.not_found.title"),
-      detail: exception.message,
+      title: I18n.t("api.errors.not_found.title"),
+      detail: I18n.t("api.errors.not_found.detail", resource: model_name),
       type: "not_found"
     )
   end
@@ -72,8 +72,8 @@ module ApiErrorHandling
 
     render_error(
       status: :unprocessable_entity,
-      title: t("api.errors.validation.title"),
-      detail: t("api.errors.validation.detail"),
+      title: I18n.t("api.errors.validation.title"),
+      detail: I18n.t("api.errors.validation.detail"),
       type: "validation",
       errors: errors
     )
@@ -83,8 +83,8 @@ module ApiErrorHandling
   def handle_duplicate_error(exception)
     render_error(
       status: :conflict,
-      title: t("api.errors.duplicate.title"),
-      detail: t("api.errors.duplicate.detail"),
+      title: I18n.t("api.errors.duplicate.title"),
+      detail: I18n.t("api.errors.duplicate.detail"),
       type: "duplicate"
     )
   end
@@ -93,8 +93,8 @@ module ApiErrorHandling
   def handle_parameter_missing(exception)
     render_error(
       status: :bad_request,
-      title: t("api.errors.missing_parameter.title"),
-      detail: t("api.errors.missing_parameter.detail", param: exception.param),
+      title: I18n.t("api.errors.missing_parameter.title"),
+      detail: I18n.t("api.errors.missing_parameter.detail", param: exception.param),
       type: "missing_parameter"
     )
   end
@@ -121,5 +121,18 @@ module ApiErrorHandling
     errors.messages.transform_values do |messages|
       messages.map(&:to_s)
     end
+  end
+
+  # Extract model name from ActiveRecord::RecordNotFound exception message
+  # @param message [String] Exception message
+  # @return [String] Model name or generic "Resource"
+  #
+  # Examples:
+  #   "Couldn't find PaymentMethod with 'id'=4" => "PaymentMethod"
+  #   "Couldn't find Customer with [WHERE \"payment_methods\".\"deleted_at\" IS NULL AND \"payment_methods\".\"tenant_id\" = $1]" => "Customer"
+  def extract_model_name(message)
+    # Match pattern: "Couldn't find ModelName"
+    match = message.match(/Couldn't find (\w+)/)
+    match ? match[1] : "Resource"
   end
 end
