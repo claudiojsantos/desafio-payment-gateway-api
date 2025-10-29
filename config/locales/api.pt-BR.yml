@@ -1,0 +1,43 @@
+pt-BR:
+  api:
+    errors:
+      server_error:
+        title: "Erro Interno do Servidor"
+        detail: "Ocorreu um erro inesperado. Por favor, tente novamente mais tarde."
+
+      not_found:
+        title: "Recurso Não Encontrado"
+
+      validation:
+        title: "Erro de Validação"
+        detail: "Um ou mais campos falharam na validação"
+
+      duplicate:
+        title: "Registro Duplicado"
+        detail: "Um registro com este identificador já existe"
+
+      missing_parameter:
+        title: "Parâmetro Ausente"
+        detail: "Parâmetro obrigatório ausente: %{param}"
+
+      version_error:
+        title: "Erro de Versão da API"
+        unsupported: "Versão de API não suportada: v%{version}"
+        mismatch: "Incompatibilidade de versão: solicitada v%{requested}, mas o endpoint é v%{expected}"
+
+      idempotency:
+        processing: "Requisição está sendo processada no momento"
+        conflict:
+          title: "Conflito de Idempotência"
+          detail: "O corpo da requisição difere da requisição original com a mesma Idempotency-Key"
+        invalid_key:
+          title: "Chave de Idempotência Inválida"
+          detail: "Idempotency-Key deve ser um UUID válido"
+
+      missing_headers:
+        title: "Headers Obrigatórios Ausentes"
+        detail: "A requisição está faltando os headers obrigatórios: %{headers}"
+
+      invalid_product_code:
+        title: "Código de Produto Inválido"
+        detail: "O código do produto deve ser um dos seguintes: %{codes}"

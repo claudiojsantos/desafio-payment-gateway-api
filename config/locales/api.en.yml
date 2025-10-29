@@ -1,0 +1,43 @@
+en:
+  api:
+    errors:
+      server_error:
+        title: "Internal Server Error"
+        detail: "An unexpected error occurred. Please try again later."
+
+      not_found:
+        title: "Resource Not Found"
+
+      validation:
+        title: "Validation Error"
+        detail: "One or more fields failed validation"
+
+      duplicate:
+        title: "Duplicate Record"
+        detail: "A record with this identifier already exists"
+
+      missing_parameter:
+        title: "Missing Parameter"
+        detail: "Required parameter is missing: %{param}"
+
+      version_error:
+        title: "API Version Error"
+        unsupported: "Unsupported API version: v%{version}"
+        mismatch: "Version mismatch: requested v%{requested}, but endpoint is v%{expected}"
+
+      idempotency:
+        processing: "Request is currently being processed"
+        conflict:
+          title: "Idempotency Conflict"
+          detail: "Request body differs from original request with same Idempotency-Key"
+        invalid_key:
+          title: "Invalid Idempotency Key"
+          detail: "Idempotency-Key must be a valid UUID"
+
+      missing_headers:
+        title: "Missing Required Headers"
+        detail: "Request is missing required headers: %{headers}"
+
+      invalid_product_code:
+        title: "Invalid Product Code"
+        detail: "Product code must be one of: %{codes}"
