@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_27_175740) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_29_175416) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -26,7 +26,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_27_175740) do
     t.index ["active"], name: "index_charge_types_on_active"
     t.index ["category"], name: "index_charge_types_on_category"
     t.index ["code"], name: "index_charge_types_on_code", unique: true
-    t.check_constraint "category::text = ANY (ARRAY['one_time'::character varying::text, 'recurring'::character varying::text, 'installment'::character varying::text])", name: "charge_types_category_valid"
+    t.check_constraint "category::text = ANY (ARRAY['one_time'::character varying, 'recurring'::character varying, 'installment'::character varying]::text[])", name: "charge_types_category_valid"
   end
 
   create_table "consolidated_invoice_items", force: :cascade do |t|
@@ -61,7 +61,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_27_175740) do
     t.index ["tenant_id", "customer_id", "billing_period"], name: "idx_consolidated_invoices_tenant_customer_period"
     t.index ["tenant_id", "external_id"], name: "idx_consolidated_invoices_tenant_external", unique: true
     t.index ["tenant_id", "status"], name: "idx_consolidated_invoices_tenant_status"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'paid'::character varying::text, 'failed'::character varying::text, 'canceled'::character varying::text, 'void'::character varying::text])", name: "consolidated_invoices_status_valid"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'paid'::character varying, 'failed'::character varying, 'canceled'::character varying, 'void'::character varying]::text[])", name: "consolidated_invoices_status_valid"
     t.check_constraint "total_amount_cents > 0", name: "consolidated_invoices_amount_positive"
   end
 
@@ -83,7 +83,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_27_175740) do
     t.index ["tenant_id", "external_ref"], name: "idx_customers_tenant_external", unique: true
     t.index ["tenant_id", "gateway_provider"], name: "idx_customers_tenant_gateway"
     t.check_constraint "email::text ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$'::text", name: "customers_email_format"
-    t.check_constraint "gateway_provider::text = ANY (ARRAY['pagarme'::character varying::text, 'stripe'::character varying::text, 'adyen'::character varying::text, 'mercadopago'::character varying::text])", name: "customers_gateway_provider_valid"
+    t.check_constraint "gateway_provider::text = ANY (ARRAY['pagarme'::character varying, 'stripe'::character varying, 'adyen'::character varying, 'mercadopago'::character varying]::text[])", name: "customers_gateway_provider_valid"
     t.check_constraint "length(doc_number::text) >= 11", name: "customers_doc_number_length"
   end
 
@@ -101,7 +101,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_27_175740) do
     t.index ["subscription_id", "invoice_id", "attempt_no"], name: "idx_dunning_attempts_sub_inv_attempt", unique: true
     t.index ["subscription_id"], name: "index_dunning_attempts_on_subscription_id"
     t.check_constraint "attempt_no > 0", name: "dunning_attempts_attempt_no_positive"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'processing'::character varying::text, 'completed'::character varying::text, 'failed'::character varying::text, 'canceled'::character varying::text])", name: "dunning_attempts_status_valid"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'processing'::character varying, 'completed'::character varying, 'failed'::character varying, 'canceled'::character varying]::text[])", name: "dunning_attempts_status_valid"
   end
 
   create_table "gateway_status_mappings", force: :cascade do |t|
@@ -114,8 +114,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_27_175740) do
     t.datetime "updated_at", null: false
     t.index ["entity_type", "canonical_status"], name: "idx_gateway_mappings_entity_canonical"
     t.index ["gateway_provider", "entity_type", "gateway_status"], name: "idx_gateway_mappings_provider_entity_status", unique: true
-    t.check_constraint "entity_type::text = ANY (ARRAY['Payment'::character varying::text, 'Subscription'::character varying::text, 'Invoice'::character varying::text, 'Transaction'::character varying::text])", name: "gateway_status_mappings_entity_type_valid"
-    t.check_constraint "gateway_provider::text = ANY (ARRAY['pagarme'::character varying::text, 'stripe'::character varying::text, 'adyen'::character varying::text, 'mercadopago'::character varying::text])", name: "gateway_status_mappings_provider_valid"
+    t.check_constraint "entity_type::text = ANY (ARRAY['Payment'::character varying, 'Subscription'::character varying, 'Invoice'::character varying, 'Transaction'::character varying]::text[])", name: "gateway_status_mappings_entity_type_valid"
+    t.check_constraint "gateway_provider::text = ANY (ARRAY['pagarme'::character varying, 'stripe'::character varying, 'adyen'::character varying, 'mercadopago'::character varying]::text[])", name: "gateway_status_mappings_provider_valid"
   end
 
   create_table "invoice_statuses", force: :cascade do |t|
@@ -128,7 +128,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_27_175740) do
     t.datetime "updated_at", null: false
     t.index ["category"], name: "index_invoice_statuses_on_category"
     t.index ["code"], name: "index_invoice_statuses_on_code", unique: true
-    t.check_constraint "category::text = ANY (ARRAY['open'::character varying::text, 'closed'::character varying::text, 'canceled'::character varying::text])", name: "invoice_statuses_category_valid"
+    t.check_constraint "category::text = ANY (ARRAY['open'::character varying, 'closed'::character varying, 'canceled'::character varying]::text[])", name: "invoice_statuses_category_valid"
   end
 
   create_table "invoices", force: :cascade do |t|
@@ -157,7 +157,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_27_175740) do
     t.index ["tenant_id", "product_id", "status"], name: "idx_invoices_tenant_product_status"
     t.check_constraint "amount_cents > 0", name: "invoices_amount_cents_positive"
     t.check_constraint "due_date >= (CURRENT_DATE - 'P1Y'::interval)", name: "invoices_due_date_not_too_old"
-    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying::text, 'pending'::character varying::text, 'paid'::character varying::text, 'canceled'::character varying::text, 'overdue'::character varying::text])", name: "invoices_status_valid"
+    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying, 'pending'::character varying, 'paid'::character varying, 'canceled'::character varying, 'overdue'::character varying]::text[])", name: "invoices_status_valid"
   end
 
   create_table "ledger_entries", force: :cascade do |t|
@@ -177,7 +177,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_27_175740) do
     t.index ["tenant_id", "product_id", "direction"], name: "idx_ledger_entries_tenant_product_direction"
     t.index ["tenant_id", "product_id", "occurred_at"], name: "idx_ledger_entries_tenant_product_occurred"
     t.check_constraint "amount_cents > 0", name: "ledger_entries_amount_cents_positive"
-    t.check_constraint "direction::text = ANY (ARRAY['debit'::character varying::text, 'credit'::character varying::text])", name: "ledger_entries_direction_valid"
+    t.check_constraint "direction::text = ANY (ARRAY['debit'::character varying, 'credit'::character varying]::text[])", name: "ledger_entries_direction_valid"
     t.check_constraint "fee_cents >= 0", name: "ledger_entries_fee_cents_non_negative"
     t.check_constraint "net_cents = (amount_cents - fee_cents)", name: "ledger_entries_net_calculation"
   end
@@ -194,14 +194,16 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_27_175740) do
     t.boolean "default", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "deleted_at"
     t.index ["customer_id", "default"], name: "idx_payment_methods_customer_default", where: "(\"default\" = true)"
     t.index ["customer_id", "gateway_provider"], name: "idx_payment_methods_customer_gateway"
     t.index ["customer_id"], name: "index_payment_methods_on_customer_id"
+    t.index ["deleted_at"], name: "index_payment_methods_on_deleted_at"
     t.index ["gateway_token"], name: "idx_payment_methods_gateway_token", unique: true, where: "(gateway_token IS NOT NULL)"
     t.index ["tenant_id", "customer_id"], name: "idx_payment_methods_tenant_customer"
     t.check_constraint "exp_month >= 1 AND exp_month <= 12", name: "payment_methods_exp_month_valid"
     t.check_constraint "exp_year::numeric >= EXTRACT(year FROM CURRENT_DATE)", name: "payment_methods_exp_year_valid"
-    t.check_constraint "gateway_provider::text = ANY (ARRAY['pagarme'::character varying::text, 'stripe'::character varying::text, 'adyen'::character varying::text, 'mercadopago'::character varying::text])", name: "payment_methods_gateway_provider_valid"
+    t.check_constraint "gateway_provider::text = ANY (ARRAY['pagarme'::character varying, 'stripe'::character varying, 'adyen'::character varying, 'mercadopago'::character varying]::text[])", name: "payment_methods_gateway_provider_valid"
     t.check_constraint "length(last4::text) = 4", name: "payment_methods_last4_length"
   end
 
@@ -215,7 +217,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_27_175740) do
     t.datetime "updated_at", null: false
     t.index ["category"], name: "index_payment_statuses_on_category"
     t.index ["code"], name: "index_payment_statuses_on_code", unique: true
-    t.check_constraint "category::text = ANY (ARRAY['pending'::character varying::text, 'success'::character varying::text, 'failed'::character varying::text, 'reversed'::character varying::text])", name: "payment_statuses_category_valid"
+    t.check_constraint "category::text = ANY (ARRAY['pending'::character varying, 'success'::character varying, 'failed'::character varying, 'reversed'::character varying]::text[])", name: "payment_statuses_category_valid"
   end
 
   create_table "payments", force: :cascade do |t|
@@ -245,9 +247,9 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_27_175740) do
     t.index ["tenant_id", "product_id", "external_id"], name: "idx_payments_tenant_product_external", unique: true
     t.index ["tenant_id", "product_id", "status"], name: "idx_payments_tenant_product_status"
     t.check_constraint "amount_cents > 0", name: "payments_amount_cents_positive"
-    t.check_constraint "currency::text = ANY (ARRAY['BRL'::character varying::text, 'USD'::character varying::text, 'EUR'::character varying::text])", name: "payments_currency_valid"
-    t.check_constraint "gateway_provider::text = ANY (ARRAY['pagarme'::character varying::text, 'stripe'::character varying::text, 'adyen'::character varying::text, 'mercadopago'::character varying::text])", name: "payments_gateway_provider_valid"
-    t.check_constraint "status::text = ANY (ARRAY['created'::character varying::text, 'processing'::character varying::text, 'authorized'::character varying::text, 'paid'::character varying::text, 'failed'::character varying::text, 'refunded'::character varying::text, 'canceled'::character varying::text])", name: "payments_status_valid"
+    t.check_constraint "currency::text = ANY (ARRAY['BRL'::character varying, 'USD'::character varying, 'EUR'::character varying]::text[])", name: "payments_currency_valid"
+    t.check_constraint "gateway_provider::text = ANY (ARRAY['pagarme'::character varying, 'stripe'::character varying, 'adyen'::character varying, 'mercadopago'::character varying]::text[])", name: "payments_gateway_provider_valid"
+    t.check_constraint "status::text = ANY (ARRAY['created'::character varying, 'processing'::character varying, 'authorized'::character varying, 'paid'::character varying, 'failed'::character varying, 'refunded'::character varying, 'canceled'::character varying]::text[])", name: "payments_status_valid"
   end
 
   create_table "plans", force: :cascade do |t|
@@ -264,7 +266,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_27_175740) do
     t.index ["product_id"], name: "index_plans_on_product_id"
     t.index ["tenant_id", "product_id", "active"], name: "idx_plans_tenant_product_active"
     t.index ["tenant_id", "product_id", "code", "version"], name: "idx_plans_tenant_product_code_version", unique: true
-    t.check_constraint "\"interval\"::text = ANY (ARRAY['daily'::character varying::text, 'weekly'::character varying::text, 'monthly'::character varying::text, 'yearly'::character varying::text])", name: "plans_interval_valid"
+    t.check_constraint "\"interval\"::text = ANY (ARRAY['daily'::character varying, 'weekly'::character varying, 'monthly'::character varying, 'yearly'::character varying]::text[])", name: "plans_interval_valid"
     t.check_constraint "amount_cents > 0", name: "plans_amount_cents_positive"
     t.check_constraint "version > 0", name: "plans_version_positive"
   end
@@ -279,7 +281,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_27_175740) do
     t.datetime "updated_at", null: false
     t.index ["active"], name: "index_products_on_active"
     t.index ["code"], name: "index_products_on_code", unique: true
-    t.check_constraint "code::text = ANY (ARRAY['PMS'::character varying::text, 'RES'::character varying::text, 'CHN'::character varying::text])", name: "products_code_valid"
+    t.check_constraint "code::text = ANY (ARRAY['PMS'::character varying, 'RES'::character varying, 'CHN'::character varying]::text[])", name: "products_code_valid"
   end
 
   create_table "subscription_statuses", force: :cascade do |t|
@@ -292,7 +294,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_27_175740) do
     t.datetime "updated_at", null: false
     t.index ["category"], name: "index_subscription_statuses_on_category"
     t.index ["code"], name: "index_subscription_statuses_on_code", unique: true
-    t.check_constraint "category::text = ANY (ARRAY['pending'::character varying::text, 'active'::character varying::text, 'inactive'::character varying::text, 'suspended'::character varying::text, 'canceled'::character varying::text])", name: "subscription_statuses_category_valid"
+    t.check_constraint "category::text = ANY (ARRAY['pending'::character varying, 'active'::character varying, 'inactive'::character varying, 'suspended'::character varying, 'canceled'::character varying]::text[])", name: "subscription_statuses_category_valid"
   end
 
   create_table "subscriptions", force: :cascade do |t|
@@ -317,8 +319,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_27_175740) do
     t.index ["tenant_id", "product_id", "external_id"], name: "idx_subscriptions_tenant_product_external", unique: true
     t.index ["tenant_id", "product_id", "status"], name: "idx_subscriptions_tenant_product_status"
     t.check_constraint "current_period_end IS NULL OR current_period_start IS NULL OR current_period_end > current_period_start", name: "subscriptions_period_dates_valid"
-    t.check_constraint "gateway_provider::text = ANY (ARRAY['pagarme'::character varying::text, 'stripe'::character varying::text, 'adyen'::character varying::text, 'mercadopago'::character varying::text])", name: "subscriptions_gateway_provider_valid"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'active'::character varying::text, 'inactive'::character varying::text, 'suspended'::character varying::text, 'canceled'::character varying::text])", name: "subscriptions_status_valid"
+    t.check_constraint "gateway_provider::text = ANY (ARRAY['pagarme'::character varying, 'stripe'::character varying, 'adyen'::character varying, 'mercadopago'::character varying]::text[])", name: "subscriptions_gateway_provider_valid"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'active'::character varying, 'inactive'::character varying, 'suspended'::character varying, 'canceled'::character varying]::text[])", name: "subscriptions_status_valid"
   end
 
   create_table "transaction_types", force: :cascade do |t|
@@ -329,7 +331,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_27_175740) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["code"], name: "index_transaction_types_on_code", unique: true
-    t.check_constraint "direction::text = ANY (ARRAY['debit'::character varying::text, 'credit'::character varying::text])", name: "transaction_types_direction_valid"
+    t.check_constraint "direction::text = ANY (ARRAY['debit'::character varying, 'credit'::character varying]::text[])", name: "transaction_types_direction_valid"
   end
 
   create_table "transactions", force: :cascade do |t|
@@ -347,8 +349,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_27_175740) do
     t.index ["product_id"], name: "index_transactions_on_product_id"
     t.index ["tenant_id", "product_id", "kind"], name: "idx_transactions_tenant_product_kind"
     t.index ["tenant_id", "product_id", "payment_id"], name: "idx_transactions_tenant_product_payment"
-    t.check_constraint "kind::text = ANY (ARRAY['auth'::character varying::text, 'capture'::character varying::text, 'refund'::character varying::text, 'void'::character varying::text])", name: "transactions_kind_valid"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'approved'::character varying::text, 'declined'::character varying::text, 'error'::character varying::text, 'canceled'::character varying::text])", name: "transactions_status_valid"
+    t.check_constraint "kind::text = ANY (ARRAY['auth'::character varying, 'capture'::character varying, 'refund'::character varying, 'void'::character varying]::text[])", name: "transactions_kind_valid"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'approved'::character varying, 'declined'::character varying, 'error'::character varying, 'canceled'::character varying]::text[])", name: "transactions_status_valid"
   end
 
   create_table "webhook_events", force: :cascade do |t|
