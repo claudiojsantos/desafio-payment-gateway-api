@@ -11,14 +11,12 @@ module Api
       DEFAULT_VERSION = ApiConfig::DEFAULT_VERSION
 
       api_version DEFAULT_VERSION
-      skip_before_action :verify_authenticity_token
       before_action :set_default_format
       before_action :set_locale
       before_action :extract_context_headers
 
       private
 
-      # Set default response format to JSON
       def set_default_format
         request.format = :json unless params[:format]
       end
@@ -75,32 +73,26 @@ module Api
 
         render json: {
           type: "#{ERROR_DOCS_BASE_URL}/missing_headers",
-          title: t("api.errors.missing_headers.title"),
+          title: I18n.t("api.errors.missing_headers.title"),
           status: 400,
-          detail: t("api.errors.missing_headers.detail", headers: missing_headers.join(", ")),
+          detail: I18n.t("api.errors.missing_headers.detail", headers: missing_headers.join(", ")),
           instance: request.path,
           missing_headers: missing_headers
         }, status: :bad_request
       end
 
-      # Validate that product code is valid
-      def validate_product_code
-        valid_codes = %w[PMS RES CHN]
-        return if valid_codes.include?(@product_code)
-
-        render json: {
-          type: "#{ERROR_DOCS_BASE_URL}/invalid_product_code",
-          title: t("api.errors.invalid_product_code.title"),
-          status: 400,
-          detail: t("api.errors.invalid_product_code.detail", codes: valid_codes.join(", ")),
-          instance: request.path,
-          valid_codes: valid_codes
-        }, status: :bad_request
-      end
-
       # Get current tenant ID from context
+      # Converts to integer since tenant_id is bigint in database
+      # Supports both integer (1) and string formats ("1", "tenant_001" -> extracts number)
       def current_tenant_id
-        @tenant_id
+        return nil unless @tenant_id.present?
+
+        # If already a number, return as integer
+        return @tenant_id.to_i if @tenant_id.to_s.match?(/^\d+$/)
+
+        # Extract number from strings like "tenant_001" -> 1
+        match = @tenant_id.to_s.match(/(\d+)/)
+        match ? match[1].to_i : @tenant_id.to_i
       end
 
       # Get current product code from context
@@ -119,11 +111,16 @@ module Api
       end
 
       # Scope query to current product
+      # Note: Only use on models that have product_id column
+      # (Payment, Subscription, Invoice, Plan - NOT Customer or PaymentMethod)
       def product_scope(base_scope)
-        base_scope.where(product: current_product)
+        base_scope.where(product_id: current_product.id)
       end
 
       # Scope query to both tenant and product
+      # WARNING: Only use on models that have BOTH tenant_id AND product_id
+      # (Payment, Subscription, Invoice, Plan)
+      # For Customer and PaymentMethod, use only tenant_scope()
       def scoped(base_scope)
         product_scope(tenant_scope(base_scope))
       end
@@ -167,19 +164,6 @@ module Api
             errors: error[:errors]
           )
         end
-      end
-
-      # Log structured request
-      def log_request(event:, **attributes)
-        Rails.logger.info({
-          event: event,
-          tenant_id: current_tenant_id,
-          product_code: current_product_code,
-          request_id: request.request_id,
-          path: request.path,
-          method: request.method,
-          **attributes
-        }.to_json)
       end
     end
   end
