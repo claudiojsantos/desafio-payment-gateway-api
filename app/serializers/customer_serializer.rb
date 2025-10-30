@@ -27,7 +27,6 @@ class CustomerSerializer
       doc_number: customer.doc_number,
       phone: customer.phone,
       gateway_provider: customer.gateway_provider,
-      gateway_customer_id: customer.gateway_customer_id,
       metadata: customer.metadata,
       created_at: customer.created_at&.iso8601,
       updated_at: customer.updated_at&.iso8601

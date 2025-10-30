@@ -18,7 +18,6 @@ class ChargeSerializer
       currency: charge.currency,
       status: charge.status,
       gateway_provider: charge.gateway_provider,
-      gateway_charge_id: charge.gateway_charge_id,
       metadata: charge.metadata,
       created_at: charge.created_at&.iso8601,
       updated_at: charge.updated_at&.iso8601

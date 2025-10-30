@@ -17,7 +17,6 @@ class InvoiceSerializer
       status: invoice.status,
       due_date: invoice.due_date&.iso8601,
       billing_period: invoice.billing_period,
-      gateway_invoice_id: invoice.gateway_invoice_id,
       consolidated_invoice_id: invoice.consolidated_invoice_id,
       metadata: invoice.metadata,
       created_at: invoice.created_at&.iso8601,

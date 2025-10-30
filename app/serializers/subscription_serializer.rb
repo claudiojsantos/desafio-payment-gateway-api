@@ -15,7 +15,6 @@ class SubscriptionSerializer
       plan_id: subscription.plan_id,
       status: subscription.status,
       gateway_provider: subscription.gateway_provider,
-      gateway_subscription_id: subscription.gateway_subscription_id,
       current_period_start: subscription.current_period_start&.iso8601,
       current_period_end: subscription.current_period_end&.iso8601,
       metadata: subscription.metadata,
