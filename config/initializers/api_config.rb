@@ -10,7 +10,7 @@ module ApiConfig
   ERROR_LOG_BACKTRACE = ENV.fetch("API_ERROR_LOG_BACKTRACE", "true") == "true"
   VENDOR_PREFIX = ENV.fetch(
     "API_VENDOR_PREFIX",
-    "application/vnd.cadatech.billing"
+    "application/vnd.hospedin.billing"
   ).freeze
 
   DEFAULT_VERSION = ENV.fetch("API_DEFAULT_VERSION", "1").to_i
