@@ -59,7 +59,7 @@ foreman start -f Procfile.dev
 
 # 7. Testar instalação
 bin/test-simulation check
-bin/test-simulation (executa tanto sync quanto async)
+bin/test-simulation both (executa tanto sync quanto async)
 bin/test-simulation sync
 bin/test-simulation async
 ```
