@@ -1,0 +1,890 @@
+type: collection.insomnia.rest/5.0
+name: Desafio
+meta:
+  id: wrk_b21d6d4723aa4afca8e8d6339c4e006e
+  created: 1761708845680
+  modified: 1761708845680
+  description: ""
+collection:
+  - name: Customers
+    meta:
+      id: fld_759d7d0727be46958afb8f9ae74b0b21
+      created: 1761708911387
+      modified: 1761708911387
+      sortKey: -1761708911387
+      description: ""
+    children:
+      - url: "{{ _.base_url }}/api/v1/customers"
+        name: List Customers
+        meta:
+          id: req_92c402e82c6d4b20b50fa598b53f010e
+          created: 1761708911348
+          modified: 1761708911348
+          isPrivate: false
+          description: Lista todos os customers com paginação cursor-based
+          sortKey: -1761708911348
+        method: GET
+        parameters:
+          - name: cursor
+            value: ""
+            disabled: true
+          - name: limit
+            value: "25"
+            disabled: true
+        headers:
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/v1/customers/1"
+        name: Show Customer
+        meta:
+          id: req_71a443915e014680b5e6d0f4bc302810
+          created: 1761708911350
+          modified: 1761708911350
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911350
+        method: GET
+        headers:
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/v1/customers"
+        name: Create Customer
+        meta:
+          id: req_7faf3c04c64c4f158dbdfb0a23da10eb
+          created: 1761708911351
+          modified: 1761769494506
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911351
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"customer": {
+            		"external_ref": "cust_pms_009",
+            		"email": "cliente3@exemplo.com",
+            		"name": "Nome cliente 3",
+            		"doc_number": "40719174074",
+            		"metadata": {
+            			"address": {
+            				"street": "Rua das Flores",
+            				"number": "456",
+            				"city": "São Paulo",
+            				"state": "SP",
+            				"zip_code": "01310-100"
+            			}
+            		}
+            	}
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+          - name: Idempotency-Key
+            value: "{% uuid 'v4' %}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/v1/customers/8"
+        name: Update Customer
+        meta:
+          id: req_174cb9bedc4040af8c093b3988e34933
+          created: 1761708911353
+          modified: 1761711377599
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911353
+        method: PATCH
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "customer": {
+                "phone": "+5511988888888"
+              }
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: Payment Methods
+    meta:
+      id: fld_22204d37a91b434aab8745d7f2c7c88a
+      created: 1761708911388
+      modified: 1761708911388
+      sortKey: -1761708911388
+      description: ""
+    children:
+      - url: "{{ _.base_url }}/api/v1/payment_methods"
+        name: List Payment Methods
+        meta:
+          id: req_3477c73b9d714db899c7f34d2de56649
+          created: 1761708911354
+          modified: 1761708911354
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911354
+        method: GET
+        parameters:
+          - name: customer_id
+            value: "1"
+            disabled: true
+        headers:
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/v1/payment_methods/4"
+        name: Show Payment Method
+        meta:
+          id: req_80cfafd4ab16485089f1e5b2ce8f16a4
+          created: 1761708911356
+          modified: 1761766262838
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911356
+        method: GET
+        headers:
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/v1/payment_methods"
+        name: Create Payment Method
+        meta:
+          id: req_cedb234c5865426b8edfa39119b35037
+          created: 1761708911366
+          modified: 1761766022743
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911366
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"payment_method": {
+            		"customer_id": 4,
+            		"gateway_token": "tok_abc123xyz67442",
+            		"brand": "visa",
+            		"last4": "5543",
+            		"exp_month": "01",
+            		"exp_year": "2030",
+            		"default": true,
+            		"gateway_provider": "pagarme"
+            	}
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+          - name: Idempotency-Key
+            value: "{% uuid 'v4' %}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/v1/payment_methods/4"
+        name: Delete Payment Method
+        meta:
+          id: req_ab85fbe7be5a4b34a113e2ebd43b7b63
+          created: 1761708911369
+          modified: 1761765172424
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911369
+        method: DELETE
+        headers:
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: Plans
+    meta:
+      id: fld_f9fa79e3822f4dae9856b0650eaaddd3
+      created: 1761708911388
+      modified: 1761708911388
+      sortKey: -1761708911388
+      description: ""
+    children:
+      - url: "{{ _.base_url }}/api/v1/plans"
+        name: List Plans
+        meta:
+          id: req_506cc224dad34e8e889d6a3e75cdc0f7
+          created: 1761708911372
+          modified: 1761708911372
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911372
+        method: GET
+        parameters:
+          - name: active
+            value: "true"
+            disabled: true
+        headers:
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/v1/plans/1"
+        name: Show Plan
+        meta:
+          id: req_11e37327048c497fb9fcb23828a658c4
+          created: 1761708911373
+          modified: 1761708911373
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911373
+        method: GET
+        headers:
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: Charges
+    meta:
+      id: fld_41eb89e77c184ec5a54d4da984ff4260
+      created: 1761708911389
+      modified: 1761708911389
+      sortKey: -1761708911389
+      description: ""
+    children:
+      - url: "{{ _.base_url }}/api/v1/charges"
+        name: List Charges
+        meta:
+          id: req_623d0cd8f214482e8dc377f296455a5c
+          created: 1761708911375
+          modified: 1761708911375
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911375
+        method: GET
+        parameters:
+          - name: customer_id
+            value: "1"
+            disabled: true
+          - name: status
+            value: paid
+            disabled: true
+        headers:
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/v1/charges/1"
+        name: Show Charge
+        meta:
+          id: req_f3f200f1a4634f71bc86f18eea32cddb
+          created: 1761708911376
+          modified: 1761708911376
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911376
+        method: GET
+        headers:
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/v1/charges"
+        name: Create Charge
+        meta:
+          id: req_d093a440c38345d1aab9f171aec0e3d5
+          created: 1761708911377
+          modified: 1761708911377
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911377
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "charge": {
+                "external_id": "booking_001",
+                "customer_id": 1,
+                "payment_method_id": 1,
+                "amount_cents": 25990,
+                "currency": "BRL",
+                "capture": true,
+                "gateway_provider": "pagarme",
+                "metadata": {
+                  "booking_id": "booking_001",
+                  "room_number": "101"
+                }
+              }
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+          - name: Idempotency-Key
+            value: "{% uuid 'v4' %}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/v1/charges/1/capture"
+        name: Capture Charge
+        meta:
+          id: req_d059bb9e4eb14c65b1d5e5677f294f44
+          created: 1761708911378
+          modified: 1761708911378
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911378
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "amount_cents": 25990
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+          - name: Idempotency-Key
+            value: "{% uuid 'v4' %}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/v1/charges/1/refund"
+        name: Refund Charge
+        meta:
+          id: req_2df6af1114a24e90b98555e48920c25c
+          created: 1761708911379
+          modified: 1761708911379
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911379
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "amount_cents": 25990,
+              "reason": "Cliente solicitou cancelamento"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+          - name: Idempotency-Key
+            value: "{% uuid 'v4' %}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: Subscriptions
+    meta:
+      id: fld_27d63b5621474dda86b21fb6b1960831
+      created: 1761708911390
+      modified: 1761708911390
+      sortKey: -1761708911390
+      description: ""
+    children:
+      - url: "{{ _.base_url }}/api/v1/subscriptions"
+        name: List Subscriptions
+        meta:
+          id: req_0a76b8b45e3c40fd880423b62b4dbeef
+          created: 1761708911380
+          modified: 1761708911380
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911380
+        method: GET
+        parameters:
+          - name: customer_id
+            value: "1"
+            disabled: true
+          - name: status
+            value: active
+            disabled: true
+        headers:
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/v1/subscriptions/1"
+        name: Show Subscription
+        meta:
+          id: req_b88c6b3949374a278183d6c5dc8d23e9
+          created: 1761708911381
+          modified: 1761767052048
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911381
+        method: GET
+        headers:
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/v1/subscriptions"
+        name: Create Subscription
+        meta:
+          id: req_d9614fe209b847b999dbf0dcc434c23d
+          created: 1761708911381
+          modified: 1761767024115
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911381
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "subscription": {
+                "external_id": "sub_hotel_003",
+                "customer_id": 4,
+                "plan_id": 7,
+                "start_date": "2025-11-15",
+                "gateway_provider": "pagarme",
+                "metadata": {
+                  "feature": "premium starter",
+                  "rooms": 100
+                }
+              }
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+          - name: Idempotency-Key
+            value: "{% uuid 'v4' %}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/v1/subscriptions/1"
+        name: Update Subscription
+        meta:
+          id: req_13e9c2aa3ee94adfb9d9cb8c75daaf27
+          created: 1761708911382
+          modified: 1761767074245
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911382
+        method: PATCH
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "subscription": {
+                "plan_id": 2,
+                "metadata": {
+                  "upgraded_at": "2025-10-29"
+                }
+              }
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+          - name: Idempotency-Key
+            value: "{% uuid 'v4' %}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/v1/subscriptions/1/cancel"
+        name: Cancel Subscription
+        meta:
+          id: req_c013108063be486287bed9a03346bcea
+          created: 1761708911383
+          modified: 1761708911383
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911383
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "cancel_at_period_end": false,
+              "reason": "Cliente solicitou cancelamento"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+          - name: Idempotency-Key
+            value: "{% uuid 'v4' %}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/v1/subscriptions/1/reactivate"
+        name: Reactivate Subscription
+        meta:
+          id: req_e1616b2b7adc4ba6bb36e99c50ed5dd7
+          created: 1761708911384
+          modified: 1761709232145
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911384
+        method: POST
+        headers:
+          - name: Accept
+            value: "{{ _.api_version }}"
+            id: pair_6487217a18ef4937a7cacbffa7ace05d
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+            id: pair_db31451d39fb4bd0a31c1ba3f40f6464
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+            id: pair_4487347671074dd9b20c4cd6b6d8ca51
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+            id: pair_60c5ef88ef834f838bdcd8b7b64339cd
+          - name: Idempotency-Key
+            value: "{% uuid 'v4' %}"
+            id: pair_ec815e3277494a2782d64fae2c653180
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: Invoices
+    meta:
+      id: fld_cbc672ce8c554dccad3b7403cccefcc2
+      created: 1761708911391
+      modified: 1761708911391
+      sortKey: -1761708911391
+      description: ""
+    children:
+      - url: "{{ _.base_url }}/api/v1/invoices"
+        name: List Invoices
+        meta:
+          id: req_c6dc1b401d6143c2a1ea885f6846c42d
+          created: 1761708911385
+          modified: 1761708911385
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911385
+        method: GET
+        parameters:
+          - name: customer_id
+            value: "1"
+            disabled: true
+          - name: subscription_id
+            value: "1"
+            disabled: true
+          - name: status
+            value: pending
+            disabled: true
+          - name: date_from
+            value: 2025-01-01
+            disabled: true
+          - name: date_to
+            value: 2025-12-31
+            disabled: true
+        headers:
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.base_url }}/api/v1/invoices/1"
+        name: Show Invoice
+        meta:
+          id: req_d3fe46c810b049309898d5519821f036
+          created: 1761708911386
+          modified: 1761708911386
+          isPrivate: false
+          description: ""
+          sortKey: -1761708911386
+        method: GET
+        headers:
+          - name: Accept
+            value: "{{ _.api_version }}"
+          - name: Accept-Language
+            value: "{{ _.locale }}"
+          - name: X-Tenant-Id
+            value: "{{ _.tenant_id }}"
+          - name: X-Product-Code
+            value: "{{ _.product_code }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_84b8c5cf84b55f593e234832f888b450e8b4b18a
+    created: 1761708845686
+    modified: 1761708845686
+environments:
+  name: Base Environment
+  meta:
+    id: env_84b8c5cf84b55f593e234832f888b450e8b4b18a
+    created: 1761708845684
+    modified: 1761710577935
+    isPrivate: false
+  data:
+    base_url: http://localhost:3000
+    api_version: application/vnd.hostelin.billing.v1+json
+    tenant_id: "1"
+    locale: pt-BR
+    product_code: PMS
