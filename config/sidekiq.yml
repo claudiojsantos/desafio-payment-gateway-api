@@ -1,0 +1,50 @@
+# Sidekiq Configuration
+# Documentation: https://github.com/sidekiq/sidekiq/wiki/Advanced-Options
+
+# Development environment
+:development:
+  :concurrency: 5
+  :queues:
+    - default
+    - webhooks
+    - mailers
+  :timeout: 30
+  :max_retries: 3
+  :poll_interval: 15
+
+# Test environment
+:test:
+  :concurrency: 2
+  :queues:
+    - default
+  :timeout: 10
+
+# Production environment
+:production:
+  :concurrency: <%= ENV.fetch("SIDEKIQ_CONCURRENCY", 10).to_i %>
+  :queues:
+    # High priority queues processed first
+    - [critical, 3]     # Process 3x more than default
+    - [webhooks, 2]     # Process 2x more than default
+    - [default, 1]
+    - [mailers, 1]
+    - [low, 1]
+  :timeout: 30
+  :max_retries: <%= ENV.fetch("SIDEKIQ_MAX_RETRIES", 3).to_i %>
+  :poll_interval: 15
+  :average_scheduled_poll_interval: 15
+
+  # Dead job retention
+  :dead_timeout: 90 # days
+  :dead_max_jobs: 10000
+
+# Staging environment (similar to production)
+:staging:
+  :concurrency: <%= ENV.fetch("SIDEKIQ_CONCURRENCY", 5).to_i %>
+  :queues:
+    - [critical, 3]
+    - [webhooks, 2]
+    - [default, 1]
+    - [mailers, 1]
+  :timeout: 30
+  :max_retries: 3

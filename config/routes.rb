@@ -1,4 +1,9 @@
 Rails.application.routes.draw do
+  # Sidekiq Web UI (admin only)
+  # Access: http://localhost:3000/sidekiq
+  require "sidekiq/web"
+  mount Sidekiq::Web => "/sidekiq"
+
   # API v1 Routes
   # Accept: application/vnd.hospedin.billing.v1+json
   namespace :api do

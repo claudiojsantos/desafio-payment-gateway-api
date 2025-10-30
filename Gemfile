@@ -48,8 +48,8 @@ gem "kaminari"
 gem "pagarme"
 
 # Background Jobs
-gem "sidekiq"
-gem "redis"
+gem "sidekiq", "~> 7.3"
+gem "redis", "~> 5.3"
 
 # Documentação da API
 gem "rswag"

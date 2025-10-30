@@ -1,0 +1,22 @@
+#!/usr/bin/env ruby
+
+# Sidekiq worker startup script
+# Usage: bin/sidekiq [options]
+
+require "pathname"
+ENV["BUNDLE_GEMFILE"] ||= File.expand_path("../../Gemfile",
+  Pathname.new(__FILE__).realpath)
+
+require "bundler/setup"
+require "sidekiq/cli"
+
+begin
+  cli = Sidekiq::CLI.instance
+  cli.parse
+  cli.run
+rescue => e
+  raise e if $DEBUG
+  warn e.message
+  warn e.backtrace.join("\n")
+  exit 1
+end

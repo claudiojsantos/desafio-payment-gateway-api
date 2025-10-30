@@ -1,0 +1,6 @@
+# Procfile for local development
+# Run with: foreman start -f Procfile.dev
+# Or individually: rails s / bundle exec sidekiq
+
+web: bin/rails server -p 3000
+worker: bundle exec sidekiq -C config/sidekiq.yml
