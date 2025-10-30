@@ -243,6 +243,17 @@ open http://localhost:3000/sidekiq  # Web UI
 
 ---
 
+## Desafios do Projeto
+
+- [1. Desenhe e explique como estruturaria a API (REST ou GraphQL)](./docs/API_STRUCTURE.md)
+- [2. Modele os principais domínios (pagamento, cliente, produto, status, tipo de cobrança etc.)](./docs/DOMAIN_MODELING.md)
+- [3. Explique como migraria clientes ASAAS → Pagar.me sem perda de controle](./docs/ASAAS_MIGRATION.md)
+- [4. Sugira caminhos para escalar a solução e facilitar integração futura com o PMS real](./docs/SCALABILITY_AND_INTEGRATION.md)
+- [5. Como lidaria com múltiplos produtos numa mesma fatura](./docs/CONSOLIDATED_INVOICES.md)
+- [6. Como versionaria e estruturaria rotas da API pensando em futuro acoplamento com outros gateways](./docs/API_VERSIONING_MULTI_GATEWAY.md)
+- [7. Como deixaria isso pronto para ser um produto independente](./docs/STANDALONE_PRODUCT.md)
+
+
 ## 🔗 Recursos Úteis
 
 - [Ruby on Rails Guides](https://guides.rubyonrails.org/)
@@ -263,4 +274,4 @@ Email: **claudio@sistnet.com.br**
 
 ---
 
-**Última atualização**: 30/10/2025
+**Última atualização**: 2025-10-30
