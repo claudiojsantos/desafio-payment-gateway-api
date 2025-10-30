@@ -45,25 +45,57 @@ module Charges
 
     # TODO: Replace with real gateway integration
     def simulate_gateway_capture(charge, amount_cents)
-      charge.update!(
-        status: "paid",
-        gateway_response: (charge.gateway_response || {}).merge(
-          captured: true,
-          captured_amount: amount_cents,
-          captured_at: Time.current.iso8601
+      if async_simulation_mode?
+        # Async mode: enqueue webhook simulation job
+        charge.update!(
+          status: "processing",
+          gateway_response: (charge.gateway_response || {}).merge(
+            mode: "async",
+            capture_requested: true,
+            capture_amount: amount_cents
+          )
         )
-      )
 
-      Transaction.create!(
-        tenant_id: charge.tenant_id,
-        product_id: charge.product_id,
-        payment_id: charge.id,
-        transaction_type: TransactionType.find_by!(code: "capture"),
-        amount_cents: amount_cents,
-        status: "approved",
-        gateway_transaction_id: "txn_cap_#{SecureRandom.hex(8)}",
-        gateway_response: { simulated: true, type: "capture" }
-      )
+        # Enqueue job with delay
+        delay = rand(2..5).seconds
+        SimulateWebhookJob.set(wait: delay).perform_later(
+          entity_type: "Payment",
+          entity_id: charge.id,
+          webhook_type: "charge.paid"
+        )
+
+        Rails.logger.info(
+          event: "charges.capture.async",
+          payment_id: charge.id,
+          delay_seconds: delay.to_i
+        )
+      else
+        # Sync mode (default): finalize immediately
+        charge.update!(
+          status: "paid",
+          gateway_response: (charge.gateway_response || {}).merge(
+            captured: true,
+            captured_amount: amount_cents,
+            captured_at: Time.current.iso8601,
+            mode: "sync"
+          )
+        )
+
+        Transaction.create!(
+          tenant_id: charge.tenant_id,
+          product_id: charge.product_id,
+          payment_id: charge.id,
+          transaction_type: TransactionType.find_by!(code: "capture"),
+          amount_cents: amount_cents,
+          status: "approved",
+          gateway_transaction_id: "txn_cap_#{SecureRandom.hex(8)}",
+          gateway_response: { simulated: true, type: "capture" }
+        )
+      end
+    end
+
+    def async_simulation_mode?
+      ENV["GATEWAY_SIMULATION_MODE"] == "async"
     end
 
     def handle_unexpected_error(error)

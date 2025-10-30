@@ -10,8 +10,7 @@ class Invoice < ApplicationRecord
   belongs_to :product
   belongs_to :consolidated_invoice, optional: true
 
-  validates :external_id, presence: true
-  validates :external_id, uniqueness: { scope: :tenant_id }
+  validates :external_id, uniqueness: { scope: :tenant_id, allow_nil: true }
   validates :amount_cents, presence: true, money: { minimum: 100 }
   validates :status, presence: true, category: { scope: :invoice }
   validates :due_date, presence: true

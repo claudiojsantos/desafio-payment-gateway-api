@@ -10,8 +10,7 @@ class Payment < ApplicationRecord
   belongs_to :product
   belongs_to :charge_type, optional: true
 
-  validates :external_id, presence: true
-  validates :external_id, uniqueness: { scope: [ :tenant_id, :product_id ] }
+  validates :external_id, uniqueness: { scope: [ :tenant_id, :product_id ], allow_nil: true }
   validates :amount_cents, presence: true, money: { minimum: 100 }
   validates :currency, presence: true, inclusion: { in: %w[BRL USD EUR] }
   validates :status, presence: true, inclusion: { in: %w[created processing authorized paid failed refunded canceled] }

@@ -100,25 +100,57 @@ module Charges
         currency: params[:currency] || "BRL",
         gateway_provider: params[:gateway_provider] || payment_method.gateway_provider || "pagarme",
         status: "created",
-        description: params[:description],
         metadata: params[:metadata] || {}
       )
     end
 
     def simulate_gateway_processing(payment, capture)
-      if capture
+      gateway_charge_id = "ch_sim_#{SecureRandom.hex(8)}"
+
+      if async_simulation_mode?
+        # Async mode: enqueue webhook simulation job
         payment.update!(
-          status: "paid",
-          gateway_charge_id: "ch_sim_#{SecureRandom.hex(8)}",
-          gateway_response: { simulated: true, status: "paid" }
+          status: "processing",
+          gateway_charge_id: gateway_charge_id,
+          gateway_response: { simulated: true, mode: "async", status: "processing" }
+        )
+
+        # Enqueue job with random delay (2-5 seconds) to simulate real gateway latency
+        webhook_type = capture ? "charge.paid" : "charge.authorized"
+        delay = rand(2..5).seconds
+
+        SimulateWebhookJob.set(wait: delay).perform_later(
+          entity_type: "Payment",
+          entity_id: payment.id,
+          webhook_type: webhook_type
+        )
+
+        Rails.logger.info(
+          event: "charges.simulate_gateway.async",
+          payment_id: payment.id,
+          webhook_type: webhook_type,
+          delay_seconds: delay.to_i
         )
       else
-        payment.update!(
-          status: "authorized",
-          gateway_charge_id: "ch_sim_#{SecureRandom.hex(8)}",
-          gateway_response: { simulated: true, status: "authorized" }
-        )
+        # Sync mode (default): finalize immediately
+        if capture
+          payment.update!(
+            status: "paid",
+            gateway_charge_id: gateway_charge_id,
+            gateway_response: { simulated: true, mode: "sync", status: "paid" }
+          )
+        else
+          payment.update!(
+            status: "authorized",
+            gateway_charge_id: gateway_charge_id,
+            gateway_response: { simulated: true, mode: "sync", status: "authorized" }
+          )
+        end
       end
+    end
+
+    def async_simulation_mode?
+      ENV["GATEWAY_SIMULATION_MODE"] == "async"
     end
 
     def handle_duplicate_error(error)

@@ -86,7 +86,6 @@ module Api
           :amount_cents,
           :currency,
           :capture,
-          :description,
           :gateway_provider,
           metadata: {}
         )

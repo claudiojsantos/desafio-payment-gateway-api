@@ -10,8 +10,7 @@ class Subscription < ApplicationRecord
   belongs_to :product
   has_many :invoices, dependent: :restrict_with_error
 
-  validates :external_id, presence: true
-  validates :external_id, uniqueness: { scope: [ :tenant_id, :product_id ] }
+  validates :external_id, uniqueness: { scope: [ :tenant_id, :product_id ], allow_nil: true }
   validates :status, presence: true, category: { scope: :subscription }
   validates :gateway_provider, presence: true, gateway_provider: true
   validates :current_period_start, presence: true

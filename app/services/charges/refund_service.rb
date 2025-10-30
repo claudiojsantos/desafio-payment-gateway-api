@@ -62,31 +62,66 @@ module Charges
                      "paid"
       end
 
-      charge.update!(
-        status: new_status,
-        gateway_response: (charge.gateway_response || {}).merge(
-          refunded: total_refunded >= charge.amount_cents,
-          total_refunded_amount: total_refunded,
-          refund_reason: reason,
-          last_refund_at: Time.current.iso8601
+      if async_simulation_mode?
+        # Async mode: enqueue webhook simulation job
+        charge.update!(
+          status: "processing",
+          gateway_response: (charge.gateway_response || {}).merge(
+            mode: "async",
+            refund_requested: true,
+            refund_amount: refund_amount,
+            refund_reason: reason
+          )
         )
-      )
 
-      Transaction.create!(
-        tenant_id: charge.tenant_id,
-        product_id: charge.product_id,
-        payment_id: charge.id,
-        transaction_type: TransactionType.find_by!(code: "refund"),
-        amount_cents: refund_amount,
-        status: "approved",
-        gateway_transaction_id: "txn_ref_#{SecureRandom.hex(8)}",
-        gateway_response: {
-          simulated: true,
-          type: "refund",
-          reason: reason
-        },
-        metadata: { reason: reason }.compact
-      )
+        # Enqueue job with delay
+        delay = rand(2..5).seconds
+        SimulateWebhookJob.set(wait: delay).perform_later(
+          entity_type: "Payment",
+          entity_id: charge.id,
+          webhook_type: "charge.refunded",
+          options: { amount_cents: refund_amount }
+        )
+
+        Rails.logger.info(
+          event: "charges.refund.async",
+          payment_id: charge.id,
+          refund_amount: refund_amount,
+          delay_seconds: delay.to_i
+        )
+      else
+        # Sync mode (default): finalize immediately
+        charge.update!(
+          status: new_status,
+          gateway_response: (charge.gateway_response || {}).merge(
+            refunded: total_refunded >= charge.amount_cents,
+            total_refunded_amount: total_refunded,
+            refund_reason: reason,
+            last_refund_at: Time.current.iso8601,
+            mode: "sync"
+          )
+        )
+
+        Transaction.create!(
+          tenant_id: charge.tenant_id,
+          product_id: charge.product_id,
+          payment_id: charge.id,
+          transaction_type: TransactionType.find_by!(code: "refund"),
+          amount_cents: refund_amount,
+          status: "approved",
+          gateway_transaction_id: "txn_ref_#{SecureRandom.hex(8)}",
+          gateway_response: {
+            simulated: true,
+            type: "refund",
+            reason: reason
+          },
+          metadata: { reason: reason }.compact
+        )
+      end
+    end
+
+    def async_simulation_mode?
+      ENV["GATEWAY_SIMULATION_MODE"] == "async"
     end
 
     def handle_unexpected_error(error)

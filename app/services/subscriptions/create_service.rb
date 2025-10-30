@@ -115,21 +115,50 @@ module Subscriptions
     end
 
     def simulate_gateway_subscription(subscription, plan)
-      subscription.update!(
-        status: "active",
-        gateway_subscription_id: "sub_sim_#{SecureRandom.hex(8)}"
-      )
+      gateway_subscription_id = "sub_sim_#{SecureRandom.hex(8)}"
 
-      Invoice.create!(
-        tenant_id: subscription.tenant_id,
-        product_id: subscription.product_id,
-        external_id: "inv_#{subscription.external_id}_001",
-        customer_id: subscription.customer_id,
-        subscription_id: subscription.id,
-        amount_cents: plan.amount_cents,
-        status: "pending",
-        due_date: subscription.current_period_start
-      )
+      if async_simulation_mode?
+        # Async mode: enqueue webhook simulation job
+        subscription.update!(
+          status: "pending",
+          gateway_subscription_id: gateway_subscription_id
+        )
+
+        # Enqueue job with delay
+        delay = rand(2..5).seconds
+        SimulateWebhookJob.set(wait: delay).perform_later(
+          entity_type: "Subscription",
+          entity_id: subscription.id,
+          webhook_type: "subscription.created"
+        )
+
+        Rails.logger.info(
+          event: "subscriptions.simulate_gateway.async",
+          subscription_id: subscription.id,
+          delay_seconds: delay.to_i
+        )
+      else
+        # Sync mode (default): finalize immediately
+        subscription.update!(
+          status: "active",
+          gateway_subscription_id: gateway_subscription_id
+        )
+
+        Invoice.create!(
+          tenant_id: subscription.tenant_id,
+          product_id: subscription.product_id,
+          external_id: "inv_#{subscription.external_id}_001",
+          customer_id: subscription.customer_id,
+          subscription_id: subscription.id,
+          amount_cents: plan.amount_cents,
+          status: "pending",
+          due_date: subscription.current_period_start
+        )
+      end
+    end
+
+    def async_simulation_mode?
+      ENV["GATEWAY_SIMULATION_MODE"] == "async"
     end
 
     def format_errors(errors)
