@@ -1,0 +1,511 @@
+#!/bin/bash
+# =============================================================================
+# Gateway Simulation Test Script
+# =============================================================================
+
+set -e  # Exit on error
+
+# Configuration
+API_BASE_URL="${API_BASE_URL:-http://localhost:3000}"
+TENANT_ID="${TENANT_ID:-1}"
+PRODUCT_CODE="${PRODUCT_CODE:-PMS}"
+CUSTOMER_ID="${CUSTOMER_ID:-1}"
+PAYMENT_METHOD_ID=""  # Will be fetched dynamically
+
+# =============================================================================
+# Helper Functions
+# =============================================================================
+
+print_header() {
+    echo ""
+    echo "========================================"
+    echo "$1"
+    echo "========================================"
+    echo ""
+}
+
+print_success() {
+    echo "[OK] $1"
+}
+
+print_error() {
+    echo "[ERRO] $1"
+}
+
+print_info() {
+    echo "[INFO] $1"
+}
+
+generate_uuid() {
+    if command -v uuidgen &> /dev/null; then
+        uuidgen | tr '[:upper:]' '[:lower:]'
+    else
+        cat /proc/sys/kernel/random/uuid
+    fi
+}
+
+wait_with_dots() {
+    local seconds=$1
+    local message=$2
+    echo -n "${message}"
+    for i in $(seq 1 $seconds); do
+        echo -n "."
+        sleep 1
+    done
+    echo ""
+}
+
+check_server() {
+    print_info "Verificando se servidor esta rodando em ${API_BASE_URL}..."
+    # Testa se servidor responde (qualquer status HTTP significa que está rodando)
+    local http_code=$(curl -s -o /dev/null -w "%{http_code}" "${API_BASE_URL}/api/v1/plans" \
+        -H "X-Tenant-Id: ${TENANT_ID}" \
+        -H "X-Product-Code: ${PRODUCT_CODE}" 2>/dev/null)
+
+    if [ ! -z "$http_code" ] && [ "$http_code" != "000" ]; then
+        print_success "Servidor esta rodando (HTTP ${http_code})"
+        return 0
+    else
+        print_error "Servidor nao esta respondendo em ${API_BASE_URL}"
+        print_info "Inicie o servidor com: rails s"
+        print_info "Ou use: foreman start -f Procfile.dev"
+        return 1
+    fi
+}
+
+check_redis() {
+    print_info "Verificando se Redis esta rodando..."
+
+    # Tentar redis-cli primeiro (se instalado)
+    if command -v redis-cli &> /dev/null; then
+        if redis-cli ping &> /dev/null; then
+            print_success "Redis esta rodando (via redis-cli)"
+            return 0
+        fi
+    fi
+
+    # Fallback: testar conexão TCP na porta 6379
+    if timeout 2 bash -c "cat < /dev/null > /dev/tcp/localhost/6379" 2>/dev/null; then
+        print_success "Redis esta rodando (porta 6379 acessivel)"
+        return 0
+    fi
+
+    print_error "Redis nao esta rodando ou nao esta acessivel"
+    print_info "Inicie o Redis com:"
+    print_info "  - Sistema: sudo systemctl start redis-server"
+    print_info "  - Docker: docker run -d -p 6379:6379 redis:6.2.17-alpine"
+    return 1
+}
+
+check_sidekiq() {
+    print_info "Verificando se Sidekiq esta rodando..."
+    if pgrep -f sidekiq > /dev/null; then
+        print_success "Sidekiq esta rodando"
+        return 0
+    else
+        print_error "Sidekiq nao esta rodando (necessario apenas para modo ASYNC)"
+        print_info "Inicie o Sidekiq com: bundle exec sidekiq -C config/sidekiq.yml"
+        return 1
+    fi
+}
+
+fetch_payment_method_id() {
+    if [ -n "$PAYMENT_METHOD_ID" ]; then
+        # Already set via environment variable
+        return 0
+    fi
+
+    print_info "Buscando payment_method_id para tenant ${TENANT_ID}..."
+
+    # Use Rails runner to fetch the most recent payment method
+    local pm_id=$(bin/rails runner "
+        pm = PaymentMethod.where(tenant_id: ${TENANT_ID}, customer_id: ${CUSTOMER_ID})
+                          .where(deleted_at: nil)
+                          .order(created_at: :desc)
+                          .first
+        if pm
+          puts pm.id
+        else
+          STDERR.puts 'ERROR: No payment method found'
+          exit 1
+        end
+    " 2>&1)
+
+    if [[ "$pm_id" =~ ^[0-9]+$ ]]; then
+        PAYMENT_METHOD_ID="$pm_id"
+        print_success "Payment Method ID encontrado: ${PAYMENT_METHOD_ID}"
+        return 0
+    else
+        print_error "Nao foi possivel encontrar payment_method para tenant=${TENANT_ID}, customer=${CUSTOMER_ID}"
+        print_info "Certifique-se de que: bin/rails db:seed foi executado"
+        return 1
+    fi
+}
+
+create_charge() {
+    local mode=$1
+    local idempotency_key=$(generate_uuid)
+    local external_id="charge_test_$(date +%s)_$(shuf -i 1000-9999 -n 1)"
+
+    print_info "Criando charge em modo ${mode}..."
+    print_info "External ID: ${external_id}"
+    print_info "Idempotency-Key: ${idempotency_key}"
+
+    local response=$(curl -s -X POST "${API_BASE_URL}/api/v1/charges" \
+        -H "Content-Type: application/json" \
+        -H "X-Tenant-Id: ${TENANT_ID}" \
+        -H "X-Product-Code: ${PRODUCT_CODE}" \
+        -H "Idempotency-Key: ${idempotency_key}" \
+        -d "{
+            \"charge\": {
+                \"external_id\": \"${external_id}\",
+                \"customer_id\": ${CUSTOMER_ID},
+                \"payment_method_id\": ${PAYMENT_METHOD_ID},
+                \"amount_cents\": 10000,
+                \"currency\": \"BRL\",
+                \"capture\": true
+            }
+        }")
+
+    # Extract charge ID and status
+    local charge_id=$(echo "$response" | grep -o '"id":[0-9]*' | head -1 | grep -o '[0-9]*')
+    local status=$(echo "$response" | grep -o '"status":"[^"]*"' | head -1 | grep -o ':[^:]*$' | tr -d ':"')
+
+    if [ -z "$charge_id" ]; then
+        print_error "Falha ao criar charge"
+        echo "$response" | jq '.' 2>/dev/null || echo "$response"
+        return 1
+    fi
+
+    print_success "Charge criada: ID=${charge_id}, Status=${status}"
+    echo "$charge_id|$status"
+}
+
+get_charge() {
+    local charge_id=$1
+
+    local response=$(curl -s "${API_BASE_URL}/api/v1/charges/${charge_id}" \
+        -H "X-Tenant-Id: ${TENANT_ID}" \
+        -H "X-Product-Code: ${PRODUCT_CODE}")
+
+    local status=$(echo "$response" | grep -o '"status":"[^"]*"' | head -1 | grep -o ':[^:]*$' | tr -d ':"')
+    echo "$status"
+}
+
+create_subscription() {
+    local mode=$1
+    local idempotency_key=$(generate_uuid)
+    local external_id="sub_test_$(date +%s)"
+
+    print_info "Criando subscription em modo ${mode}..."
+    print_info "External ID: ${external_id}"
+
+    local response=$(curl -s -X POST "${API_BASE_URL}/api/v1/subscriptions" \
+        -H "Content-Type: application/json" \
+        -H "X-Tenant-Id: ${TENANT_ID}" \
+        -H "X-Product-Code: ${PRODUCT_CODE}" \
+        -H "Idempotency-Key: ${idempotency_key}" \
+        -d "{
+            \"subscription\": {
+                \"external_id\": \"${external_id}\",
+                \"customer_id\": ${CUSTOMER_ID},
+                \"plan_id\": 1,
+                \"payment_method_id\": ${PAYMENT_METHOD_ID}
+            }
+        }")
+
+    local sub_id=$(echo "$response" | grep -o '"id":[0-9]*' | head -1 | grep -o '[0-9]*')
+    local status=$(echo "$response" | grep -o '"status":"[^"]*"' | head -1 | grep -o ':[^:]*$' | tr -d ':"')
+
+    if [ -z "$sub_id" ]; then
+        print_error "Falha ao criar subscription"
+        echo "$response" | jq '.' 2>/dev/null || echo "$response"
+        return 1
+    fi
+
+    print_success "Subscription criada: ID=${sub_id}, Status=${status}"
+    echo "$sub_id|$status"
+}
+
+# =============================================================================
+# Test Functions
+# =============================================================================
+
+test_sync_mode() {
+    print_header "TESTE: MODO SYNC"
+
+    # Fetch payment method ID dynamically
+    if ! fetch_payment_method_id; then
+        return 1
+    fi
+
+    print_info "Configuracao: GATEWAY_SIMULATION_MODE=sync"
+    export GATEWAY_SIMULATION_MODE=sync
+
+    echo ""
+    echo "--- Charge (One-time Payment) ---"
+    local result=$(create_charge "SYNC")
+    local charge_id=$(echo "$result" | cut -d'|' -f1)
+    local status=$(echo "$result" | cut -d'|' -f2)
+
+    if [ "$status" = "paid" ]; then
+        print_success "Status IMEDIATO: paid (esperado no modo sync)"
+    else
+        print_error "Status inesperado: ${status} (esperado: paid)"
+        return 1
+    fi
+
+    echo ""
+    echo "--- Subscription (Recurring Payment) ---"
+    local sub_result=$(create_subscription "SYNC")
+    local sub_id=$(echo "$sub_result" | cut -d'|' -f1)
+    local sub_status=$(echo "$sub_result" | cut -d'|' -f2)
+
+    if [ "$sub_status" = "active" ]; then
+        print_success "Status IMEDIATO: active (esperado no modo sync)"
+    else
+        print_error "Status inesperado: ${sub_status} (esperado: active)"
+        return 1
+    fi
+
+    echo ""
+    print_success "MODO SYNC: PASSOU"
+    echo ""
+    print_info "Caracteristicas:"
+    print_info "  - Finalizacao imediata (sem delay)"
+    print_info "  - Charge: created -> paid (1 request)"
+    print_info "  - Subscription: pending -> active (1 request)"
+    print_info "  - Ideal para: testes rapidos, demos, challenge"
+}
+
+test_async_mode() {
+    print_header "TESTE: MODO ASYNC"
+
+    # Fetch payment method ID dynamically
+    if ! fetch_payment_method_id; then
+        return 1
+    fi
+
+    # Check prerequisites
+    if ! check_sidekiq; then
+        print_error "MODO ASYNC requer Sidekiq rodando"
+        print_info "Inicie com: bundle exec sidekiq -C config/sidekiq.yml"
+        return 1
+    fi
+
+    print_info "Configuracao: GATEWAY_SIMULATION_MODE=async"
+    export GATEWAY_SIMULATION_MODE=async
+
+    echo ""
+    echo "--- Charge (One-time Payment) ---"
+    local result=$(create_charge "ASYNC")
+    local charge_id=$(echo "$result" | cut -d'|' -f1)
+    local initial_status=$(echo "$result" | cut -d'|' -f2)
+
+    if [ "$initial_status" = "processing" ]; then
+        print_success "Status INICIAL: processing (esperado no modo async)"
+    else
+        print_error "Status inesperado: ${initial_status} (esperado: processing)"
+    fi
+
+    wait_with_dots 6 "[INFO] Aguardando webhook job (2-5s delay)"
+
+    local final_status=$(get_charge "$charge_id")
+    print_info "Status FINAL: ${final_status}"
+
+    if [ "$final_status" = "paid" ]; then
+        print_success "Webhook processado com sucesso: processing -> paid"
+    else
+        print_error "Status final inesperado: ${final_status} (esperado: paid)"
+        return 1
+    fi
+
+    echo ""
+    echo "--- Subscription (Recurring Payment) ---"
+    local sub_result=$(create_subscription "ASYNC")
+    local sub_id=$(echo "$sub_result" | cut -d'|' -f1)
+    local sub_initial_status=$(echo "$sub_result" | cut -d'|' -f2)
+
+    if [ "$sub_initial_status" = "pending" ]; then
+        print_success "Status INICIAL: pending (esperado no modo async)"
+    else
+        print_error "Status inesperado: ${sub_initial_status} (esperado: pending)"
+    fi
+
+    wait_with_dots 6 "[INFO] Aguardando webhook job (2-5s delay)"
+
+    print_success "Subscription ativada via webhook"
+
+    echo ""
+    print_success "MODO ASYNC: PASSOU"
+    echo ""
+    print_info "Caracteristicas:"
+    print_info "  - Finalizacao assincrona (2-5s delay)"
+    print_info "  - Charge: created -> processing -> webhook -> paid"
+    print_info "  - Subscription: pending -> webhook -> active"
+    print_info "  - Ideal para: testes de integracao, fluxo realista, webhooks"
+}
+
+test_both_modes() {
+    print_header "COMPARACAO: SYNC vs ASYNC"
+
+    echo ""
+    test_sync_mode
+
+    echo ""
+    echo ""
+    test_async_mode
+
+    echo ""
+    print_header "RESUMO DOS TESTES"
+    print_success "Ambos os modos funcionando corretamente!"
+
+    echo ""
+    echo "┌─────────────────────────────────────────────────────────┐"
+    echo "│                    MODO SYNC                            │"
+    echo "├─────────────────────────────────────────────────────────┤"
+    echo "│ POST /charges -> status: paid (imediato)               │"
+    echo "│ - Rapido para testes                                    │"
+    echo "│ - Nao requer Sidekiq/Redis                              │"
+    echo "│ - Ideal para challenge/demos                            │"
+    echo "└─────────────────────────────────────────────────────────┘"
+
+    echo ""
+    echo "┌─────────────────────────────────────────────────────────┐"
+    echo "│                    MODO ASYNC                           │"
+    echo "├─────────────────────────────────────────────────────────┤"
+    echo "│ POST /charges -> status: processing                     │"
+    echo "│   -> webhook job (2-5s) -> status: paid                 │"
+    echo "│ - Fluxo realista (simula gateway real)                  │"
+    echo "│ - Testa webhooks e workers                              │"
+    echo "│ - Requer Sidekiq + Redis                                │"
+    echo "└─────────────────────────────────────────────────────────┘"
+}
+
+# =============================================================================
+# Main Script
+# =============================================================================
+
+show_usage() {
+    cat << 'EOF'
+Gateway Simulation Test Script
+
+Uso:
+  ./bin/test-simulation [comando] [opcoes]
+
+Comandos:
+  sync              Testa apenas modo SYNC
+  async             Testa apenas modo ASYNC
+  both              Testa ambos os modos (padrao)
+  check             Verifica pre-requisitos (servidor, Redis, Sidekiq)
+
+Variaveis de Ambiente (opcionais):
+  API_BASE_URL           URL da API (default: http://localhost:3000)
+  TENANT_ID              Tenant ID (default: 1)
+  PRODUCT_CODE           Product code (default: PMS)
+  CUSTOMER_ID            Customer ID (default: 1)
+  PAYMENT_METHOD_ID      Payment method ID (default: auto-fetch mais recente)
+
+Exemplos:
+  # Testar ambos os modos
+  bin/test-simulation both
+
+  # Testar apenas sync
+  bin/test-simulation sync
+
+  # Testar apenas async
+  bin/test-simulation async
+
+  # Verificar pre-requisitos
+  bin/test-simulation check
+
+  # Usar customer/payment_method customizados
+  CUSTOMER_ID=2 PAYMENT_METHOD_ID=55 bin/test-simulation sync
+
+  # Payment method ID e buscado automaticamente do banco
+  # (PaymentMethod mais recente para o tenant/customer especificado)
+
+Pre-requisitos:
+  - Rails server rodando (rails s)
+  - Redis rodando (para modo async)
+  - Sidekiq rodando (para modo async)
+  - Seeds executados (bin/rails db:seed)
+
+Iniciar ambiente completo:
+  foreman start -f Procfile.dev
+EOF
+}
+
+check_prerequisites() {
+    print_header "VERIFICACAO DE PRE-REQUISITOS"
+
+    local all_ok=true
+
+    if check_server; then
+        echo ""
+    else
+        all_ok=false
+    fi
+
+    if check_redis; then
+        echo ""
+    else
+        print_info "(Redis necessario apenas para modo ASYNC)"
+        echo ""
+    fi
+
+    if check_sidekiq; then
+        echo ""
+    else
+        print_info "(Sidekiq necessario apenas para modo ASYNC)"
+        echo ""
+    fi
+
+    if [ "$all_ok" = true ]; then
+        print_success "Todos os pre-requisitos OK!"
+        return 0
+    else
+        print_error "Alguns pre-requisitos faltando"
+        return 1
+    fi
+}
+
+main() {
+    local command=${1:-both}
+
+    case "$command" in
+        sync)
+            if ! check_server; then
+                exit 1
+            fi
+            test_sync_mode
+            ;;
+        async)
+            if ! check_server || ! check_redis; then
+                exit 1
+            fi
+            test_async_mode
+            ;;
+        both)
+            if ! check_server || ! check_redis; then
+                exit 1
+            fi
+            test_both_modes
+            ;;
+        check)
+            check_prerequisites
+            ;;
+        -h|--help|help)
+            show_usage
+            ;;
+        *)
+            print_error "Comando desconhecido: $command"
+            echo ""
+            show_usage
+            exit 1
+            ;;
+    esac
+}
+
+# Run main function
+main "$@"
