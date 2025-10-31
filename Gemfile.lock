@@ -368,12 +368,12 @@ GEM
     securerandom (0.4.1)
     shoulda-matchers (5.3.0)
       activesupport (>= 5.2.0)
-    sidekiq (7.3.9)
-      base64
-      connection_pool (>= 2.3.0)
-      logger
-      rack (>= 2.2.4)
-      redis-client (>= 0.22.2)
+    sidekiq (8.0.8)
+      connection_pool (>= 2.5.0)
+      json (>= 2.9.0)
+      logger (>= 1.6.2)
+      rack (>= 3.1.0)
+      redis-client (>= 0.23.2)
     solid_cache (1.0.8)
       activejob (>= 7.2)
       activerecord (>= 7.2)
@@ -452,7 +452,7 @@ DEPENDENCIES
   rswag
   rubocop-rails-omakase
   shoulda-matchers (~> 5.0)
-  sidekiq (~> 7.3)
+  sidekiq (~> 8.0)
   solid_cache
   solid_queue
   thruster
